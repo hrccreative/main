@@ -12,6 +12,7 @@ const NAV = [
   { to: '', icon: 'home', label: 'Home', sub: 'This month at a glance' },
   { to: 'designs', icon: 'designs', label: 'Designs', sub: 'Posts, stories and captions' },
   { to: 'calendar', icon: 'calendar', label: 'Calendar', sub: 'What posts when, approvals, notes' },
+  { to: 'shots', icon: 'camera', label: 'Shot list', sub: 'Photos to take this month' },
   { to: 'photos', icon: 'photos', label: 'Photos', sub: 'Send us your photos and videos' },
   { to: 'brand', icon: 'brand', label: 'Brand', sub: 'Logo, colors, fonts and voice' },
 ];
@@ -98,6 +99,7 @@ export default function ClientLayout() {
               <span className="dot" aria-hidden="true" />
               <span>You're seeing {client.name}'s portal as HRC Creative. You can upload, schedule and edit here.</span>
               <span className="spacer" />
+              <Link to={`/owner/tasks?client=${client.id}`}>My tasks</Link>
               <Link to="/owner">All clients</Link>
             </div>
           )}

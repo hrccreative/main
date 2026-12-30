@@ -9,11 +9,13 @@ import AccountProblem from './pages/AccountProblem';
 import OwnerLayout from './pages/owner/OwnerLayout';
 import OwnerHome from './pages/owner/OwnerHome';
 import NewClient from './pages/owner/NewClient';
+import Tasks from './pages/owner/Tasks';
 import ClientLayout from './pages/client/ClientLayout';
 import Home from './pages/client/Home';
 import Designs from './pages/client/Designs';
 import Calendar from './pages/client/Calendar';
 import Photos from './pages/client/Photos';
+import ShotList from './pages/client/ShotList';
 import Brand from './pages/client/Brand';
 import { PasswordModal } from './components/AccountButton';
 
@@ -72,12 +74,14 @@ export default function App() {
         <Route path="/owner" element={<OwnerLayout />}>
           <Route index element={<OwnerHome />} />
           <Route path="new" element={<NewClient />} />
+          <Route path="tasks" element={<Tasks />} />
         </Route>
       )}
       <Route path="/c/:clientId" element={<ClientLayout />}>
         <Route index element={<Home />} />
         <Route path="designs" element={<Designs />} />
         <Route path="calendar" element={<Calendar />} />
+        <Route path="shots" element={<ShotList />} />
         <Route path="photos" element={<Photos />} />
         <Route path="brand" element={<Brand />} />
       </Route>

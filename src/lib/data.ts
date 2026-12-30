@@ -66,3 +66,64 @@ export async function deletePost(id: string) {
 export async function addNote(clientId: string, day: string, body: string, authorName: string) {
   must(await supabase.from('notes').insert({ client_id: clientId, note_on: day, body, author_name: authorName }));
 }
+
+export async function getShots(clientId: string, month: string): Promise<import('./types').Shot[]> {
+  return must(await supabase.from('shots').select('*').eq('client_id', clientId).eq('month', month).order('section').order('sort').order('created_at'));
+}
+
+export async function getLatestShotMonth(clientId: string, before: string): Promise<string | null> {
+  const rows = must(await supabase.from('shots').select('month').eq('client_id', clientId).lt('month', before).order('month', { ascending: false }).limit(1)) as { month: string }[];
+  return rows[0]?.month || null;
+}
+
+export async function setShotDone(id: string, done: boolean, photoId?: string) {
+  must(await supabase.rpc('set_shot_done', { p_id: id, p_done: done, p_photo: photoId ?? null }));
+}
+
+export async function addShots(clientId: string, month: string, items: { section: string; title: string; how: string | null }[]) {
+  if (!items.length) return;
+  must(await supabase.from('shots').insert(items.map((it, i) => ({ client_id: clientId, month, section: it.section, title: it.title, how: it.how, sort: i }))));
+}
+
+export async function deleteShot(id: string) {
+  must(await supabase.from('shots').delete().eq('id', id));
+}
+
+export function isMissingTable(err: string) {
+  return /could not find the table|does not exist|PGRST205/i.test(err);
+}
+
+export async function uploadPhotoRecord(clientId: string, file: File, folder: string): Promise<string> {
+  const { uploadFile } = await import('./files');
+  const path = await uploadFile('photos', clientId, file);
+  const row = must(await supabase.from('photos').insert({ client_id: clientId, folder, path, file_name: file.name, mime: file.type || null }).select('id').single()) as { id: string };
+  return row.id;
+}
+
+type TaskInput = { section: string; title: string; details: string | null; due_on: string | null };
+
+export async function getTasks(clientId: string, month: string): Promise<import('./types').OwnerTask[]> {
+  return must(await supabase.from('owner_tasks').select('*').eq('client_id', clientId).eq('month', month).order('due_on', { nullsFirst: false }).order('sort').order('created_at'));
+}
+
+export async function getTaskCounts(month: string): Promise<{ client_id: string; done: boolean }[]> {
+  return must(await supabase.from('owner_tasks').select('client_id, done').eq('month', month));
+}
+
+export async function getLatestTaskMonth(clientId: string, before: string): Promise<string | null> {
+  const rows = must(await supabase.from('owner_tasks').select('month').eq('client_id', clientId).lt('month', before).order('month', { ascending: false }).limit(1)) as { month: string }[];
+  return rows[0]?.month || null;
+}
+
+export async function addTasks(clientId: string, month: string, items: TaskInput[]) {
+  if (!items.length) return;
+  must(await supabase.from('owner_tasks').insert(items.map((t, i) => ({ ...t, client_id: clientId, month, sort: i }))));
+}
+
+export async function updateTask(id: string, patch: Partial<TaskInput & { done: boolean; done_at: string | null }>) {
+  must(await supabase.from('owner_tasks').update(patch).eq('id', id));
+}
+
+export async function deleteTask(id: string) {
+  must(await supabase.from('owner_tasks').delete().eq('id', id));
+}

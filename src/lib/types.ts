@@ -121,3 +121,81 @@ export interface Photo {
   uploaded_by: string | null;
   created_at: string;
 }
+
+export interface Shot {
+  id: string;
+  client_id: string;
+  month: string;
+  section: string;
+  title: string;
+  how: string | null;
+  sort: number;
+  done: boolean;
+  done_at: string | null;
+  photo_id: string | null;
+  created_at: string;
+}
+
+export const SHOT_SECTIONS: { name: string; intro: string }[] = [
+  { name: 'Photos to capture', intro: 'Still photos for your posts, your Google profile and your link page.' },
+  { name: 'Short video clips', intro: 'Quick 5 to 10 second clips. Rachel cuts them into reels and stories.' },
+  { name: 'This month', intro: 'Seasonal shots that match this month’s plan.' },
+  { name: 'People and community', intro: 'Faces build trust faster than anything else.' },
+];
+
+// A starting point Rachel can edit. Written to fit most local businesses.
+export const STARTER_SHOTS: { section: string; title: string; how: string }[] = [
+  { section: 'Photos to capture', title: 'Your storefront in daylight', how: 'Straight on, sign readable, nothing blocking it.' },
+  { section: 'Photos to capture', title: 'Inside, wide and tidy', how: 'Stand in a corner and fit the whole room in. Lights on, clutter off.' },
+  { section: 'Photos to capture', title: 'Close-up details', how: 'Signs, hours on the door, payment screen, the little things that make it yours.' },
+  { section: 'Photos to capture', title: 'Your product or service in action', how: 'Show the moment a customer gets what they came for.' },
+  { section: 'Short video clips', title: 'Walking in the front door', how: 'Point-of-view clip from outside to inside. Hold the phone upright.' },
+  { section: 'Short video clips', title: 'Something moving', how: 'A machine running, hands working, a door opening. Hold steady for 5 seconds.' },
+  { section: 'Short video clips', title: 'Before and after', how: 'Same spot, same angle, before and after the work is done.' },
+  { section: 'People and community', title: 'A team member at work', how: 'Helping someone or busy with a task. Smiles, not posed.' },
+  { section: 'People and community', title: 'A happy customer (ask first)', how: 'Only with their OK. A quick thumbs up is perfect.' },
+  { section: 'People and community', title: 'Your neighborhood', how: 'A street or landmark nearby, for local posts.' },
+];
+
+export const PHOTO_TIPS: { title: string; body: string }[] = [
+  { title: 'Use window light', body: 'Natural light from the side looks best. Turn off the flash.' },
+  { title: 'Wipe the lens', body: 'A quick wipe on your shirt fixes most blurry photos.' },
+  { title: 'Upright for video', body: 'Reels and stories are tall, so hold the phone upright.' },
+  { title: 'Hold still for 3 seconds', body: 'Start recording, wait, then move. It gives Rachel clean clips to cut.' },
+  { title: 'Take three of everything', body: 'Wide, medium and close up. More choices make better designs.' },
+  { title: 'Tidy the background', body: 'Move bags, cords and clutter out of the frame first.' },
+];
+
+export interface OwnerTask {
+  id: string;
+  client_id: string;
+  month: string;
+  section: string;
+  title: string;
+  details: string | null;
+  due_on: string | null;
+  sort: number;
+  done: boolean;
+  done_at: string | null;
+  created_at: string;
+}
+
+export const TASK_SECTIONS = ['Plan next month', 'Design and load', 'Approvals', 'Weekly check-ins', 'Other'];
+
+// Rachel's monthly routine. `day` is the day of the month it's due (0 = last day).
+export const STARTER_TASKS: { section: string; title: string; details?: string; day: number }[] = [
+  { section: 'Plan next month', title: 'Read calendar notes and change requests', details: 'Open their Calendar and look at every note from this month.', day: 20 },
+  { section: 'Plan next month', title: 'Look through their new photos', details: 'Star the best ones as brand favorites so they are easy to find in Canva.', day: 20 },
+  { section: 'Plan next month', title: "Get next month's ideas, captions and shot list from Claude", details: 'Ask in the project chat, then edit to taste.', day: 20 },
+  { section: 'Plan next month', title: "Set up next month's shot list in the portal", details: 'Shot list › next month › copy this month or use the starter, then add seasonal shots.', day: 21 },
+  { section: 'Design and load', title: 'Design posts and stories in Canva', details: 'A 4:5 post (1080×1350) and a 9:16 story (1080×1920) of each. Name files like 2027-02 Clientname Topic post.', day: 25 },
+  { section: 'Design and load', title: 'Upload the finals to Designs', details: 'PNG downloads, with captions, the goal and next month selected.', day: 25 },
+  { section: 'Design and load', title: 'Put each design on the Calendar as Needs approval', details: 'Only upload what you are happy for them to see.', day: 25 },
+  { section: 'Approvals', title: 'Tell the client their month is ready', details: 'A quick text or email with the portal link. The portal does not send reminders yet.', day: 26 },
+  { section: 'Approvals', title: 'Make requested changes in Canva and re-upload', details: 'Check “Changes asked for” on your owner home.', day: 0 },
+  { section: 'Approvals', title: 'Make sure everything for next month is approved', day: 0 },
+  { section: 'Weekly check-ins', title: 'Week 1 check-in', details: 'Send approved posts to Meta, mark live ones Posted, check notes, change requests and photos.', day: 7 },
+  { section: 'Weekly check-ins', title: 'Week 2 check-in', details: 'Send approved posts to Meta, mark live ones Posted, check notes, change requests and photos.', day: 14 },
+  { section: 'Weekly check-ins', title: 'Week 3 check-in', details: 'Send approved posts to Meta, mark live ones Posted, check notes, change requests and photos.', day: 21 },
+  { section: 'Weekly check-ins', title: 'Week 4 check-in', details: 'Send approved posts to Meta, mark live ones Posted, check notes, change requests and photos.', day: 28 },
+];

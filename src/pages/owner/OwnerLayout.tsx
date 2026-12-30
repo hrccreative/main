@@ -23,6 +23,13 @@ export default function OwnerLayout() {
             <span className="nav-sub">Everyone at a glance</span>
           </span>
         </NavLink>
+        <NavLink to="/owner/tasks" className={({ isActive }) => 'nav' + (isActive ? ' active' : '')}>
+          <Icon name="check" />
+          <span>
+            <span className="nav-label">Tasks</span>
+            <span className="nav-sub">Your monthly to-do per client</span>
+          </span>
+        </NavLink>
         <NavLink to="/owner/new" className={({ isActive }) => 'nav' + (isActive ? ' active' : '')}>
           <Icon name="plus" />
           <span>
@@ -49,6 +56,10 @@ export default function OwnerLayout() {
         <NavLink to="/owner" end>
           <Icon name="users" />
           Clients
+        </NavLink>
+        <NavLink to="/owner/tasks">
+          <Icon name="check" />
+          Tasks
         </NavLink>
         <NavLink to="/owner/new">
           <Icon name="plus" />

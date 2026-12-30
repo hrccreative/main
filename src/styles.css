@@ -201,3 +201,20 @@ textarea.input { min-height: 96px; resize: vertical; line-height: 1.45; }
   .hero, .sparkle { animation: none; }
 }
 .modal:focus { outline: none; }
+
+/* ---------- Shot list ---------- */
+.shot-bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.shot-bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--brand-dark), var(--brand), var(--brand-accent)); transition: width 0.4s ease; }
+.shot-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); }
+.shot-item:first-of-type { border-top: 0; }
+.shot-check { width: 44px; height: 44px; flex: none; border-radius: 12px; border: 2px solid var(--line-2); background: #fff; display: grid; place-items: center; cursor: pointer; color: #fff; }
+.shot-check.on { background: var(--brand); border-color: var(--brand); }
+.shot-title { font-weight: 600; }
+.shot-item.done .shot-title { text-decoration: line-through; color: var(--ink-3); }
+.shot-photo { width: 44px; height: 44px; border-radius: 10px; overflow: hidden; flex: none; }
+.shot-photo .thumb { aspect-ratio: 1 / 1; }
+.tip-rotator { position: relative; overflow: hidden; align-items: center; }
+.tip-timer { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--brand); animation: tipfill 6s linear forwards; }
+@keyframes tipfill { from { width: 0; } to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .tip-timer { display: none; } .shot-bar span { transition: none; } }
+@media (max-width: 480px) { .hide-narrow { display: none; } }

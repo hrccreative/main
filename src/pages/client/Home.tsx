@@ -6,6 +6,7 @@ import { monthEnd, monthStart, shortDate, timeAgo, toISO, today } from '../../li
 import { Thumb } from '../../components/Thumb';
 import { StatusPill } from '../../components/Pills';
 import { Icon } from '../../components/Icon';
+import { ShotGlimpse } from '../../components/ShotGlimpse';
 
 const SPARKLES = [
   { top: '14%', right: '8%', size: 22, delay: '0s' },
@@ -76,8 +77,8 @@ export default function Home() {
           </Link>
         ))}
         {photosThisMonth === 0 && (
-          <Link className="todo" to="photos">
-            <Icon name="photos" size={16} /> Send a few photos this month
+          <Link className="todo" to="shots">
+            <Icon name="camera" size={16} /> Snap a few shots from this month's list
           </Link>
         )}
         {needs.length === 0 && photosThisMonth > 0 && <span className="muted small">You're all caught up.</span>}
@@ -112,6 +113,7 @@ export default function Home() {
         </section>
 
         <section className="stack" style={{ gap: 16 }}>
+          <ShotGlimpse clientId={client.id} isOwner={isOwner} />
           <div className="hrc-note">
             <div className="stack" style={{ gap: 6 }}>
               <span className="hand">A note from Rachel</span>

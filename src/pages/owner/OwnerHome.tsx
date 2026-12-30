@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import { getTaskCounts } from '../../lib/data';
 import { useAuth } from '../../lib/auth';
 import type { Client, Note, Post } from '../../lib/types';
 import { monthEnd, monthStart, shortDate, timeAgo } from '../../lib/dates';
@@ -12,6 +13,8 @@ interface Row {
   changes: number;
   scheduled: number;
   logins: number;
+  tasksDone: number;
+  tasksTotal: number;
 }
 
 export default function OwnerHome() {
@@ -23,6 +26,7 @@ export default function OwnerHome() {
   useEffect(() => {
     (async () => {
       const now = new Date();
+      const tasks = await getTaskCounts(monthStart(now)).catch(() => [] as { client_id: string; done: boolean }[]);
       const [{ data: clients }, { data: posts }, { data: invites }, { data: recent }] = await Promise.all([
         supabase.from('clients').select('*').order('name'),
         supabase.from('posts').select('*, design:designs(title)').gte('post_on', monthStart(now)).lte('post_on', monthEnd(new Date(now.getFullYear(), now.getMonth() + 1, 1))),
@@ -41,6 +45,8 @@ export default function OwnerHome() {
             changes: mine.filter((p) => p.status === 'changes_requested').length,
             scheduled: mine.length,
             logins: (invites || []).filter((i) => i.client_id === client.id).length,
+            tasksDone: tasks.filter((t) => t.client_id === client.id && t.done).length,
+            tasksTotal: tasks.filter((t) => t.client_id === client.id).length,
           };
         }),
       );
@@ -116,6 +122,9 @@ export default function OwnerHome() {
                     <span>Changes</span>
                   </div>
                 </div>
+                <p className="small">
+                  <b>Your tasks:</b> {r.tasksTotal ? `${r.tasksDone} of ${r.tasksTotal} done this month` : 'no list yet this month'}
+                </p>
                 <p className="small muted">{r.logins ? `${r.logins} login${r.logins === 1 ? '' : 's'} invited` : 'No logins invited yet. Add one in Brand.'}</p>
               </Link>
             ))}

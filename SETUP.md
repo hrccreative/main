@@ -87,3 +87,11 @@ On the free Supabase plan, a project pauses after a week with no visits and has 
 - **"You're logged in" but no portal:** that email isn't in a client's *Who can log in* list yet, or (for you) it doesn't exactly match the email in Part 1. To fix your own, open Supabase › SQL Editor and run `update public.profiles set role = 'owner' where email = 'you@example.com';` with your email in place of the example.
 - **No confirmation email:** check spam. For anyone but you, finish Part 5.
 - **Upload fails for a video:** files over 50 MB are blocked on the free plan. Shorter clips work.
+
+---
+
+## Updates
+
+When a new feature needs a database change, it comes with a script in [`supabase/updates`](supabase/updates). Run each one once, in number order: Supabase › SQL Editor › New query, paste, and press Run. They're safe to run twice and never remove your data. (A brand-new setup doesn't need them, because `schema.sql` already includes them.)
+
+- **01-shot-list-and-tasks.sql** adds the monthly shot list and your private task list.

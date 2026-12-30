@@ -283,7 +283,20 @@ create policy "add photos" on public.photos for insert to authenticated with che
 create policy "organize photos" on public.photos for update to authenticated using (public.can_see(client_id)) with check (public.can_see(client_id));
 create policy "owner removes photos" on public.photos for delete to authenticated using (public.is_owner());
 
-grant execute on function public.set_post_status(uuid, text, text) to authenticated;
+-- Let the app (logged-in people) use these tables and functions.
+-- New Supabase projects don't do this automatically anymore. Each grant
+-- matches what the app does; the row level security rules still decide
+-- exactly which rows each person can see or change. Nothing is granted
+-- to people who aren't logged in.
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on public.clients, public.invites, public.designs, public.posts, public.photos to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, delete on public.favorites, public.notes to authenticated;
+grant all on all tables in schema public to service_role;
+grant execute on function
+  public.is_owner(), public.my_client_id(), public.can_see(uuid), public.can_see_folder(text),
+  public.set_post_status(uuid, text, text), public.ensure_profile()
+  to authenticated, service_role;
 
 -- ---------------------------------------------------------------------
 -- File storage: designs (yours) and photos (theirs), both private

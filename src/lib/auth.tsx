@@ -3,7 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase, isConfigured } from './supabase';
 import type { Profile } from './types';
 
-export type ProfileProblem = { kind: 'no-tables' | 'no-profile' | 'error'; detail: string } | null;
+export type ProfileProblem = { kind: 'no-tables' | 'no-profile' | 'permissions' | 'error'; detail: string } | null;
 
 interface AuthState {
   loading: boolean;
@@ -70,7 +70,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const msg = err.message || String(e);
       const noTables = err.code === '42P01' || err.code === 'PGRST205' || /could not find the table|does not exist/i.test(msg);
       setProfile(null);
-      setProblem({ kind: noTables ? 'no-tables' : 'error', detail: msg });
+      const denied = err.code === '42501' || /permission denied/i.test(msg);
+      setProblem({ kind: noTables ? 'no-tables' : denied ? 'permissions' : 'error', detail: msg });
     }
   }
 

@@ -1,12 +1,11 @@
 -- =====================================================================
--- Fix: "You're logged in, but your portal can't open yet"
+-- Fix for "You're logged in, but your portal can't open yet"
 --
 -- Run this once in Supabase > SQL Editor > New query, then press Run.
 -- It's safe to run more than once. It only adds what's missing.
 --
--- Before running: if the email in owner_emails isn't yours, change
--- YOUR-EMAIL-HERE below to the email you log in with (keep the quotes).
--- If your email is already in there, you can leave it as it is.
+-- Before running: replace YOUR-EMAIL-HERE (it appears twice, just below)
+-- with the email you log in with. Keep the single quotes around it.
 -- =====================================================================
 
 insert into public.owner_emails (email)
@@ -40,6 +39,21 @@ end;
 $$;
 
 grant execute on function public.ensure_profile() to authenticated;
+
+-- Let the app (logged-in people) use these tables and functions.
+-- New Supabase projects don't do this automatically anymore. Each grant
+-- matches what the app does; the row level security rules still decide
+-- exactly which rows each person can see or change. Nothing is granted
+-- to people who aren't logged in.
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on public.clients, public.invites, public.designs, public.posts, public.photos to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, delete on public.favorites, public.notes to authenticated;
+grant all on all tables in schema public to service_role;
+grant execute on function
+  public.is_owner(), public.my_client_id(), public.can_see(uuid), public.can_see_folder(text),
+  public.set_post_status(uuid, text, text), public.ensure_profile()
+  to authenticated, service_role;
 
 -- Add an account record for every login that doesn't have one yet.
 insert into public.profiles (id, email, role, client_id)

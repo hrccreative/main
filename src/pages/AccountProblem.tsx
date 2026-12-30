@@ -32,7 +32,18 @@ export default function AccountProblem() {
             </p>
             <ol className="small" style={{ paddingLeft: 20, margin: 0 }}>
               <li>In Supabase, open <b>SQL Editor</b> and start a <b>New query</b>.</li>
-              <li>Paste all of <b>supabase/fix-missing-profiles.sql</b> from GitHub and press <b>Run</b>.</li>
+              <li>Paste all of <b>supabase/fix-database-access.sql</b> from GitHub, put your email in place of YOUR-EMAIL-HERE (twice), and press <b>Run</b>.</li>
+              <li>Come back here and press <b>Try again</b>.</li>
+            </ol>
+          </>
+        )}
+
+        {problem.kind === 'permissions' && (
+          <>
+            <p>Your login and settings are fine. The database just hasn't given the app permission to read its tables yet. New Supabase projects start with this locked.</p>
+            <ol className="small" style={{ paddingLeft: 20, margin: 0 }}>
+              <li>In Supabase, open <b>SQL Editor</b> and start a <b>New query</b>.</li>
+              <li>Paste all of <b>supabase/fix-database-access.sql</b> from GitHub, put your email in place of YOUR-EMAIL-HERE (twice), and press <b>Run</b>.</li>
               <li>Come back here and press <b>Try again</b>.</li>
             </ol>
           </>
@@ -40,7 +51,7 @@ export default function AccountProblem() {
 
         {problem.kind === 'error' && (
           <>
-            <p>The portal couldn't reach its database.</p>
+            <p>The portal couldn't get an answer from its database.</p>
             <ol className="small" style={{ paddingLeft: 20, margin: 0 }}>
               <li>In Supabase, check the project isn't <b>paused</b>. If it is, press <b>Restore</b>.</li>
               <li>In Netlify, under <b>Project configuration › Environment variables</b>, check that <b>VITE_SUPABASE_URL</b> is your Project URL and <b>VITE_SUPABASE_ANON_KEY</b> is the publishable (or anon) key, not the secret key. After changing them, go to <b>Deploys › Trigger deploy</b>.</li>

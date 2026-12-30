@@ -113,7 +113,14 @@ export default function Designs() {
           {list.map((d) => (
             <div key={d.id} style={{ position: 'relative' }}>
               <button className="design" style={{ width: '100%' }} onClick={() => setOpen(d)}>
-                <Thumb path={d.image_path} alt={d.title} />
+                <div style={{ position: 'relative' }}>
+                  <Thumb path={d.image_path} alt={d.title} />
+                  {(d.slides?.length || 0) > 0 && (
+                    <span className="slide-badge">
+                      <Icon name="designs" size={12} /> {(d.slides?.length || 0) + 1} slides
+                    </span>
+                  )}
+                </div>
                 <div className="design-body">
                   <span className="design-title">{d.title}</span>
                   <span className="row" style={{ gap: 6 }}>

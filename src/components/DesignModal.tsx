@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import type { Design, PostStatus } from '../lib/types';
-import { GOAL_HELP, PLATFORMS } from '../lib/types';
-import { downloadFile, safeName, extOf } from '../lib/files';
+import { GOAL_HELP, PLATFORMS, slidesOf } from '../lib/types';
+import { downloadFile, downloadMany, safeName, extOf } from '../lib/files';
 import { schedulePost } from '../lib/data';
 import { supabase } from '../lib/supabase';
 import { today } from '../lib/dates';
 import { Modal } from './Modal';
 import { Thumb } from './Thumb';
+import { Carousel } from './Carousel';
 import { CopyButton } from './CopyButton';
 import { GoalPill } from './Pills';
 import { Icon } from './Icon';
@@ -19,6 +20,8 @@ export function DesignModal({ design, fav, onFav, isOwner, onClose, onChanged }:
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
   const path = side === 'story' && design.story_path ? design.story_path : design.image_path;
+  const slides = slidesOf(design);
+  const isCarousel = slides.length > 1;
 
   async function dl(p: string | null, suffix: string) {
     if (!p) return;
@@ -43,13 +46,23 @@ export function DesignModal({ design, fav, onFav, isOwner, onClose, onChanged }:
               </button>
             </div>
           )}
-          <div style={{ borderRadius: 14, overflow: 'hidden', maxWidth: side === 'story' ? 300 : undefined }}>
-            <Thumb path={path} alt={design.title} shape={side === 'story' ? 'story' : 'post'} />
-          </div>
+          {isCarousel && side === 'post' ? (
+            <Carousel paths={slides} alt={design.title} />
+          ) : (
+            <div style={{ borderRadius: 14, overflow: 'hidden', maxWidth: side === 'story' ? 300 : undefined }}>
+              <Thumb path={path} alt={design.title} shape={side === 'story' ? 'story' : 'post'} />
+            </div>
+          )}
           <div className="row">
-            <button className="btn small" onClick={() => dl(design.image_path, '-post')} disabled={!design.image_path}>
-              <Icon name="download" size={16} /> Download post
-            </button>
+            {isCarousel ? (
+              <button className="btn small" onClick={() => downloadMany('designs', slides.map((p, i) => ({ path: p, name: `${safeName(design.title)}-${i + 1}.${extOf(p)}` }))).catch((e) => setErr(e.message))}>
+                <Icon name="download" size={16} /> Download all {slides.length} slides
+              </button>
+            ) : (
+              <button className="btn small" onClick={() => dl(design.image_path, '-post')} disabled={!design.image_path}>
+                <Icon name="download" size={16} /> Download post
+              </button>
+            )}
             {design.story_path && (
               <button className="btn small" onClick={() => dl(design.story_path, '-story')}>
                 <Icon name="download" size={16} /> Download story
@@ -135,7 +148,7 @@ export function DesignModal({ design, fav, onFav, isOwner, onClose, onChanged }:
                   className="btn danger"
                   onClick={async () => {
                     if (!window.confirm('Delete this design? It also comes off the calendar.')) return;
-                    const paths = [design.image_path, design.story_path].filter(Boolean) as string[];
+                    const paths = [...slides, design.story_path].filter(Boolean) as string[];
                     const { error } = await supabase.from('designs').delete().eq('id', design.id);
                     if (error) return setErr(error.message);
                     if (paths.length) await supabase.storage.from('designs').remove(paths);

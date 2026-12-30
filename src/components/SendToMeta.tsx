@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import type { Post } from '../lib/types';
-import { downloadFile, extOf, safeName } from '../lib/files';
+import { downloadFile, downloadMany, extOf, safeName } from '../lib/files';
+import { slidesOf } from '../lib/types';
 import { setPostStatus } from '../lib/data';
 import { Modal } from './Modal';
 import { CopyButton } from './CopyButton';
@@ -12,6 +13,7 @@ const COMPOSER = 'https://business.facebook.com/latest/composer';
 export function SendToMeta({ post, onClose, onDone }: { post: Post; onClose: () => void; onDone: () => void }) {
   const d = post.design!;
   const caption = post.caption || d.captions[0] || '';
+  const slides = slidesOf(d);
   const [err, setErr] = useState('');
   const [done, setDone] = useState<Record<string, boolean>>({});
   const mark = (k: string) => setDone((x) => ({ ...x, [k]: true }));
@@ -44,9 +46,22 @@ export function SendToMeta({ post, onClose, onDone }: { post: Post; onClose: () 
         <p className="muted small">Meta Business Suite posts to Facebook and Instagram at the same time. Four quick steps:</p>
         <Step n={1} k="dl" title="Download the design">
           <div className="row">
-            <button className="btn small" onClick={() => dl(d.image_path, '-post', 'dl')}>
-              <Icon name="download" size={16} /> Post
-            </button>
+            {slides.length > 1 ? (
+              <button
+                className="btn small"
+                onClick={() =>
+                  downloadMany('designs', slides.map((p, i) => ({ path: p, name: `${safeName(d.title)}-${i + 1}.${extOf(p)}` })))
+                    .then(() => mark('dl'))
+                    .catch((e) => setErr(e.message))
+                }
+              >
+                <Icon name="download" size={16} /> All {slides.length} slides
+              </button>
+            ) : (
+              <button className="btn small" onClick={() => dl(d.image_path, '-post', 'dl')}>
+                <Icon name="download" size={16} /> Post
+              </button>
+            )}
             {d.story_path && (
               <button className="btn small" onClick={() => dl(d.story_path, '-story', 'dl')}>
                 <Icon name="download" size={16} /> Story
@@ -65,7 +80,7 @@ export function SendToMeta({ post, onClose, onDone }: { post: Post; onClose: () 
           )}
         </Step>
         <Step n={3} k="open" title="Open Meta Business Suite">
-          <p className="small muted">Choose Create post, add the design you downloaded, paste the caption, tick Facebook and Instagram, then Publish or Schedule for {new Date(post.post_on + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}.</p>
+          <p className="small muted">Choose Create post, add the design you downloaded{slides.length > 1 ? ` (select all ${slides.length} slides in order, 1 first)` : ''}, paste the caption, tick Facebook and Instagram, then Publish or Schedule for {new Date(post.post_on + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}.</p>
           <div>
             <a className="btn primary small" href={COMPOSER} target="_blank" rel="noopener noreferrer" onClick={() => mark('open')}>
               Open Meta Business Suite <Icon name="external" size={16} />

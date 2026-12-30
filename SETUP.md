@@ -95,3 +95,4 @@ On the free Supabase plan, a project pauses after a week with no visits and has 
 When a new feature needs a database change, it comes with a script in [`supabase/updates`](supabase/updates). Run each one once, in number order: Supabase › SQL Editor › New query, paste, and press Run. They're safe to run twice and never remove your data. (A brand-new setup doesn't need them, because `schema.sql` already includes them.)
 
 - **01-shot-list-and-tasks.sql** adds the monthly shot list and your private task list.
+- **02-carousel-slides.sql** lets a Carousel design hold several slides. It doesn't depend on update 1, so the two can run in either order.

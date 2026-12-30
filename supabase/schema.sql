@@ -71,6 +71,7 @@ create table public.designs (
   month date not null default date_trunc('month', now())::date,
   image_path text,
   story_path text,
+  slides text[] not null default '{}',
   captions text[] not null default '{}',
   tip text,
   created_at timestamptz not null default now()

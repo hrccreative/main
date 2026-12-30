@@ -11,7 +11,23 @@ export function UploadDesign({ clientId, onClose, onDone }: { clientId: string; 
   const [format, setFormat] = useState<Format>('Post');
   const [goal, setGoal] = useState<Goal>('Brand awareness');
   const [month, setMonth] = useState(monthStart(new Date()).slice(0, 7));
-  const [post, setPost] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const post = files[0] || null;
+  const isCarousel = format === 'Carousel';
+  const pick = (list: FileList | null) => {
+    const arr = Array.from(list || []);
+    // Keep "1.png, 2.png, 10.png" in the order people expect.
+    arr.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    setFiles(isCarousel ? arr : arr.slice(0, 1));
+  };
+  const move = (i: number, d: number) =>
+    setFiles((x) => {
+      const y = [...x];
+      const j = i + d;
+      if (j < 0 || j >= y.length) return x;
+      [y[i], y[j]] = [y[j], y[i]];
+      return y;
+    });
   const [story, setStory] = useState<File | null>(null);
   const [captions, setCaptions] = useState<string[]>(['']);
   const [tip, setTip] = useState('');
@@ -20,11 +36,15 @@ export function UploadDesign({ clientId, onClose, onDone }: { clientId: string; 
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!post) return setErr('Please choose the design file.');
+    if (!post) return setErr(isCarousel ? 'Please choose the slides.' : 'Please choose the design file.');
+    if (isCarousel && files.length < 2) return setErr('A carousel needs at least 2 slides.');
+    if (files.length > 20) return setErr('Instagram allows up to 20 slides.');
     setBusy(true);
     setErr('');
     try {
-      const image_path = await uploadFile('designs', `${clientId}/designs`, post, title);
+      const image_path = await uploadFile('designs', `${clientId}/designs`, post, title + (isCarousel ? '-1' : ''));
+      const slides: string[] = [];
+      if (isCarousel) for (let i = 1; i < files.length; i++) slides.push(await uploadFile('designs', `${clientId}/designs`, files[i], `${title}-${i + 1}`));
       const story_path = story ? await uploadFile('designs', `${clientId}/designs`, story, title + '-story') : null;
       const { error } = await supabase.from('designs').insert({
         client_id: clientId,
@@ -34,10 +54,14 @@ export function UploadDesign({ clientId, onClose, onDone }: { clientId: string; 
         month: month + '-01',
         image_path,
         story_path,
+        ...(slides.length ? { slides } : {}),
         captions: captions.map((c) => c.trim()).filter(Boolean),
         tip: tip.trim() || null,
       });
-      if (error) throw error;
+      if (error) {
+        if (/slides/.test(error.message)) throw new Error('Carousels need a quick database update. In Supabase, run supabase/updates/02-carousel-slides.sql, then try again.');
+        throw error;
+      }
       onDone();
       onClose();
     } catch (e2) {
@@ -79,11 +103,26 @@ export function UploadDesign({ clientId, onClose, onDone }: { clientId: string; 
         </div>
         <p className="small muted">{GOAL_HELP[goal]}</p>
         <div className="grid grid-2" style={{ gap: 12 }}>
-          <label className="field">
-            Design file
-            <span className="hint">4:5 post (1080×1350), image or video.</span>
-            <input className="input" type="file" accept="image/*,video/*" required onChange={(e) => setPost(e.target.files?.[0] || null)} />
-          </label>
+          <div className="field" style={{ fontWeight: 600, fontSize: 14 }}>
+            <label htmlFor="design-files" className="stack" style={{ gap: 6 }}>
+              {isCarousel ? 'Slides' : 'Design file'}
+              <span className="hint">{isCarousel ? 'Pick all the slides at once (2 to 20, 4:5). Name them 1, 2, 3… and they line up in order. You can reorder below.' : '4:5 post (1080×1350), image or video.'}</span>
+            </label>
+            <input id="design-files" className="input" type="file" accept="image/*,video/*" multiple={isCarousel} required={!files.length} onChange={(e) => pick(e.target.files)} />
+            {isCarousel && files.length > 0 && (
+              <ol className="small" style={{ margin: '4px 0 0', paddingLeft: 20, fontWeight: 400 }}>
+                {files.map((f, i) => (
+                  <li key={f.name + i} className="row" style={{ gap: 6, display: 'list-item' }}>
+                    <span className="row" style={{ gap: 6 }}>
+                      <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.name}{i === 0 ? ' (cover)' : ''}</span>
+                      <button type="button" className="btn small icon ghost" aria-label={`Move ${f.name} up`} disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
+                      <button type="button" className="btn small icon ghost" aria-label={`Move ${f.name} down`} disabled={i === files.length - 1} onClick={() => move(i, 1)}>↓</button>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
           <label className="field">
             Story version (optional)
             <span className="hint">9:16 (1080×1920).</span>

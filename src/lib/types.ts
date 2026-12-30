@@ -60,6 +60,8 @@ export interface Design {
   month: string;
   image_path: string | null;
   story_path: string | null;
+  // Extra carousel slides after the cover (image_path), in order.
+  slides?: string[];
   captions: string[];
   tip: string | null;
   created_at: string;
@@ -199,3 +201,7 @@ export const STARTER_TASKS: { section: string; title: string; details?: string; 
   { section: 'Weekly check-ins', title: 'Week 3 check-in', details: 'Send approved posts to Meta, mark live ones Posted, check notes, change requests and photos.', day: 21 },
   { section: 'Weekly check-ins', title: 'Week 4 check-in', details: 'Send approved posts to Meta, mark live ones Posted, check notes, change requests and photos.', day: 28 },
 ];
+
+export function slidesOf(d: Design): string[] {
+  return [d.image_path, ...(d.slides || [])].filter((p): p is string => !!p);
+}

@@ -95,3 +95,11 @@ export async function copyText(text: string): Promise<boolean> {
     return ok;
   }
 }
+
+// Downloads several files one after another. Browsers may ask once to allow multiple downloads.
+export async function downloadMany(bucket: Bucket, items: { path: string; name: string }[]) {
+  for (const it of items) {
+    await downloadFile(bucket, it.path, it.name);
+    await new Promise((r) => setTimeout(r, 600));
+  }
+}

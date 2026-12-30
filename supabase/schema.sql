@@ -190,6 +190,33 @@ create trigger on_invite_created
   after insert on public.invites
   for each row execute function public.handle_new_invite();
 
+-- Creates the missing account record for whoever is logged in.
+-- (Needed if a login was made before this setup script ran.)
+create or replace function public.ensure_profile() returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  u_email text;
+  inv_client uuid;
+begin
+  if auth.uid() is null then
+    return;
+  end if;
+  select email into u_email from auth.users where id = auth.uid();
+  if u_email is null or exists (select 1 from profiles where id = auth.uid()) then
+    return;
+  end if;
+  if exists (select 1 from owner_emails where email = lower(u_email)) then
+    insert into profiles (id, email, role) values (auth.uid(), u_email, 'owner');
+  else
+    select client_id into inv_client from invites where lower(email) = lower(u_email);
+    insert into profiles (id, email, role, client_id)
+    values (auth.uid(), u_email, case when inv_client is null then 'pending' else 'client' end, inv_client);
+  end if;
+end;
+$$;
+
+grant execute on function public.ensure_profile() to authenticated;
+
 -- Clients can approve, ask for changes, or mark as posted, nothing else.
 create function public.set_post_status(p_id uuid, p_status text, p_message text default null) returns void
 language plpgsql security definer set search_path = public as $$

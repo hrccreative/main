@@ -83,6 +83,7 @@ On the free Supabase plan, a project pauses after a week with no visits and has 
 ## When something goes wrong
 
 - **"Almost there" screen:** the two Netlify environment variables are missing or misspelled. Fix them and trigger a new deploy.
+- **"You're logged in, but your portal can't open yet":** the screen tells you which fix to run. Usually it's [`supabase/fix-missing-profiles.sql`](supabase/fix-missing-profiles.sql): paste it into Supabase › SQL Editor › New query and press Run, then press Try again in the app.
 - **"You're logged in" but no portal:** that email isn't in a client's *Who can log in* list yet, or (for you) it doesn't exactly match the email in Part 1. To fix your own, open Supabase › SQL Editor and run `update public.profiles set role = 'owner' where email = 'you@example.com';` with your email in place of the example.
 - **No confirmation email:** check spam. For anyone but you, finish Part 5.
 - **Upload fails for a video:** files over 50 MB are blocked on the free plan. Shorter clips work.
